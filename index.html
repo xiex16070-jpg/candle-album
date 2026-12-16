@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>一封生日信</title>
+<style>body{margin:0;background:#fff9e9;color:#2658ba;display:grid;height:100svh;place-items:center;text-align:center;font:bold 20px sans-serif}progress{accent-color:#f2513f;max-width:70vw}</style>
+<body><div id="message">正在打开生日信…<p><progress></progress></p></div>
+<script>
+(async()=>{
+ const code=location.hash.slice(1).split(/[?&]/)[0]
+ if(!/^[0-9a-f]{64}$/.test(code)){message.textContent='请使用完整的生日信链接打开';return}
+ const key=await crypto.subtle.importKey('raw',Uint8Array.from(code.match(/../g),v=>parseInt(v,16)),'AES-GCM',false,['decrypt'])
+ const response=await fetch('gift.bin')
+ if(!response.ok)throw Error()
+ const bar=document.querySelector('progress')
+ const reader=response.body.getReader(),pieces=[]
+ let size=0
+ for(;;){const {value,done}=await reader.read();if(done)break;pieces.push(value);size+=value.length;bar.value=size/1974363}
+ const data=await new Blob(pieces).arrayBuffer()
+ const html=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.slice(12))
+ const stream=new Blob([html]).stream().pipeThrough(new DecompressionStream('gzip'))
+ const text=await new Response(stream).text()
+ document.open();document.write(text);document.close()
+})().catch(()=>{message.textContent='生日信未能打开，请检查链接后用新版浏览器重试。'})
+</script></body></html>
