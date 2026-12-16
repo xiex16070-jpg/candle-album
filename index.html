@@ -6,12 +6,24 @@
  const code=location.hash.slice(1).split(/[?&]/)[0]
  if(!/^[0-9a-f]{64}$/.test(code)){message.textContent='请使用完整的生日信链接打开';return}
  const key=await crypto.subtle.importKey('raw',Uint8Array.from(code.match(/../g),v=>parseInt(v,16)),'AES-GCM',false,['decrypt'])
- const response=await fetch('gift.bin')
+ const mirror=location.hostname.endsWith('.github.io')?'https://ten-candles-card.pages.dev/':'https://xiex16070-jpg.github.io/candle-album/'
+ async function getFile(path,delay){
+ await new Promise(r=>setTimeout(r,delay))
+ if(finished)throw Error()
+ const r=await fetch(path+'gift.bin')
+ if(!r.ok)throw Error()
+ const bytes=await r.arrayBuffer()
+ if(bytes.byteLength<100)throw Error()
+ return new Response(bytes)
+ }
+ let finished=false
+ const response=await Promise.any([getFile('',0),getFile(mirror,4500)])
+ finished=true
  if(!response.ok)throw Error()
  const bar=document.querySelector('progress')
  const reader=response.body.getReader(),pieces=[]
  let size=0
- for(;;){const {value,done}=await reader.read();if(done)break;pieces.push(value);size+=value.length;bar.value=size/1974363}
+ for(;;){const {value,done}=await reader.read();if(done)break;pieces.push(value);size+=value.length;bar.value=size/427694}
  const data=await new Blob(pieces).arrayBuffer()
  const html=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.slice(12))
  const stream=new Blob([html]).stream().pipeThrough(new DecompressionStream('gzip'))
